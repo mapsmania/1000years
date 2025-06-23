@@ -1,0 +1,303 @@
+body {
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100vh; /* Full height of the viewport */
+  font-size: 1.5em;
+}
+
+#map {
+  flex-grow: 1; /* Takes up remaining space but leaves room for the gauge */
+  width: 100%;
+  height: calc(100vh - 15px); /* Subtract the height of #year-gauge */
+}
+
+#year-gauge {
+  position: relative; /* Changed from fixed */
+  width: 100%;
+  height: 15px;
+  background: white;
+  display: flex;
+  align-items: center;
+  z-index: 100; /* Ensures it's above the map but below other UI */
+}
+
+#lightning {
+  position: absolute;
+  bottom: 20px;
+  left: 10px;
+  z-index: 1000;
+}
+
+#quickquiz {
+  position: relative; /* Needed for tooltip positioning */
+  display: inline-block; /* Ensures proper tooltip positioning */
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+#quickquiz:hover::after {
+  content: "statistics";
+  position: absolute;
+  left: 50%;
+  bottom: -30px;
+  transform: translateX(calc(-50% + 20px)); /* Shift right to avoid clipping */
+  background: rgba(0, 0, 0, 0.9);
+  color: white;
+  padding: 5px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+  white-space: nowrap;
+  z-index: 1001;
+  min-width: 100px;
+  text-align: center;
+  pointer-events: none;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+  margin-left: 10px;
+}
+
+#quickquiz img {
+  width: 40px; /* Adjust as needed */
+  height: 40px; /* Maintains aspect ratio if the image is square */
+  object-fit: contain; /* Ensures the image scales properly */
+}
+
+
+#year-progress {
+  height: 80%; /* Makes it smaller than the parent */
+  width: 100%;
+  background: red;
+  transition: width 0.5s ease-in-out;
+}
+
+#question-container {
+  min-height: 300px; /* Prevents vertical movement */
+  display: flex;
+  flex-direction: column;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(255, 255, 255, 1);
+  padding: 20px;
+  border-radius: 10px;
+  text-align: center;
+  box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+  z-index: 1000;
+  width: 70%;
+  display: none;
+}
+
+#question-progress {
+  font-weight: bold;
+  margin-bottom: 5px;
+}
+
+#answer-input {
+  margin: 10px 0;
+  padding: 5px;
+  width: 90px;
+  border: 1px solid black; /* Ensure all borders are visible */
+}
+
+.check-answer-btn {
+  background: #007bff;
+  color: white;
+  border: none;
+  padding: 8px 12px;
+  cursor: pointer;
+  border-radius: 5px;
+}
+
+.check-answer-btn:disabled {
+  background: gray;
+  cursor: not-allowed;
+}
+
+#result-message {
+  margin-top: 10px;
+  font-weight: bold;
+}
+#remaining-years {
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
+@keyframes flip {
+  0% {
+    transform: rotateY(0deg);
+  }
+  50% {
+    transform: rotateY(90deg);
+  }
+  100% {
+    transform: rotateY(0deg);
+  }
+}
+
+.flip-effect {
+  animation: flip 0.5s ease-in-out;
+}
+
+/* Define the keyframes at the root level */
+@keyframes myAnim {
+  0% {
+    transform: scale3d(1, 1, 1);
+  }
+  30% {
+    transform: scale3d(1.25, 0.75, 1);
+  }
+  40% {
+    transform: scale3d(0.75, 1.25, 1);
+  }
+  50% {
+    transform: scale3d(1.15, 0.85, 1);
+  }
+  65% {
+    transform: scale3d(0.95, 1.05, 1);
+  }
+  75% {
+    transform: scale3d(1.05, 0.95, 1);
+  }
+  100% {
+    transform: scale3d(1, 1, 1);
+  }
+}
+
+/* Apply the animation to the #intro element */
+#intro {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%); /* Initial centering */
+  background: rgba(255, 255, 255, 1);
+  padding: 2rem;
+  border-radius: 10px;
+  text-align: center;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+  z-index: 2;
+  max-width: 600px;
+  width: 90%;
+}
+
+#intro h1 {
+  font-size: 3rem;
+  color: #2c3e50;
+  margin-bottom: 0.5rem;
+  animation: myAnim 2s ease 0s 1 normal forwards;
+}
+
+#intro h3 {
+  font-size: 1.5rem;
+  color: #34495e;
+  margin-bottom: 1rem;
+}
+
+#intro p {
+  font-size: 1.1rem;
+  color: #666;
+  margin-bottom: 1.5rem;
+  line-height: 1.6;
+}
+
+#intro #start-game {
+  padding: 10px 20px;
+  font-size: 1.2rem;
+  background-color: #3498db;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+#intro #start-game:hover {
+  background-color: #2980b9;
+}
+/* Styles for the scores list container */
+#scores-list {
+  list-style-type: none; /* Remove default bullet points */
+  padding: 0; /* Remove default padding */
+  margin: 20px 0; /* Add some margin for spacing */
+  text-align: left;
+}
+
+/* Styles for each score item */
+#scores-list .score-item {
+  background-color: #f9f9f9; /* Light background for each item */
+  border: 1px solid #ddd; /* Add a border */
+  border-radius: 5px; /* Rounded corners */
+  padding: 2px; /* Add padding for spacing */
+  margin: 2px 0; /* Add margin between items */
+  font-size: 0.7em; /* Slightly larger font size */
+  color: #333; /* Dark text color */
+  transition: background-color 0.3s ease; /* Smooth transition for hover effect */
+}
+
+/* Hover effect for score items */
+#scores-list .score-item:hover {
+  background-color: #e0e0e0; /* Slightly darker background on hover */
+}
+
+/* Styles for the question number */
+#scores-list .score-item .question-number {
+  font-weight: bold; /* Bold text for the question number */
+  color: #007bff; /* Blue color for emphasis */
+}
+
+/* Styles for the remaining years */
+#scores-list .score-item .remaining-years {
+  font-style: italic; /* Italic text for the remaining years */
+  color: #28a745; /* Green color for the remaining years */
+}
+/* Styles for the correct year */
+#scores-list .score-item .years-content {
+  font-weight: bold; /* Italic text for the remaining years */
+  color: darkgreen;
+}
+.hidden {
+  display: none;
+}
+
+/* Lightning Round Specific Styles */
+.lightning-answers {
+  display: flex;
+  flex-direction: row;
+  justify-content: center; /* This centers the buttons horizontally */
+  align-items: center; /* This centers vertically if needed */
+  gap: 10px;
+  margin-top: 20px;
+  width: 100%;
+  white-space: nowrap; /* Prevents wrapping of child elements */
+  margin: 10px 0; /* Optional: Adds some vertical spacing */
+}
+
+.lightning-answer-btn {
+  padding: 10px;
+  background-color: #4a6fa5;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 16px;
+  transition: background-color 0.2s;
+  display: inline-block; /* Changed from default (block) to inline-block */
+  width: auto; /* Ensures width is content-based */
+  margin: 0 5px; /* Adds small spacing between buttons */
+  white-space: nowrap; /* Prevents text wrapping */
+}
+
+.lightning-answer-btn:hover {
+  background-color: #3a5a8f;
+}
+
+#return-to-map {
+  margin-top: 20px;
+  width: 100%;
+}
+
+
+

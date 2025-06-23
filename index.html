@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>1000 Years</title>
+  <link rel="stylesheet" href="styles.css">
+  <!-- Include MapLibre GL JS CSS -->
+  <link href="https://unpkg.com/maplibre-gl@2.4.0/dist/maplibre-gl.css" rel="stylesheet">
+</head>
+<body>
+  <!-- Map container -->
+  <div id="map"></div>
+  <div id="lightning">
+    <button id="quickquiz">
+      <img src="https://cdn.glitch.global/6bc57912-f11b-4a1f-b5ce-dd2261153ccc/cacfd099-7754-4fe8-be84-e6d5d5c8e788-removebg-preview.png?v=1743088365065" alt="Quick Quiz">
+    </button>
+  </div>
+  <div id="intro">
+  <h1>1000 Years</h1>
+<h3>How well do you know your world history?</h3>
+<p>
+  Click on a country on the map and try to answer 10 questions about its history. 
+  If you get a question wrong, the number of years you were off will be deducted from your score. 
+  You start with <strong>1000 years</strong> for each country—use them wisely!
+</p>
+<button id="start-game">Start Game</button>
+  </div>
+  <div id="year-gauge">
+  <div id="year-progress"></div>
+</div>
+
+
+ <div id="question-container">
+  <p id="question-progress"></p> <!-- Progress Counter -->
+  <p id="question-text"></p> <!-- Question Text -->
+  <input type="text" id="answer-input" placeholder="Year?">
+  <button id="check-answer-btn" class="check-answer-btn">Check Answer</button>
+  <p id="result-message"></p>
+   <p id="remaining-years">Remaining Years: 1000</p>
+
+</div>
+
+
+
+  <!-- Include MapLibre GL JS library -->
+  <script src="https://unpkg.com/maplibre-gl@2.4.0/dist/maplibre-gl.js"></script>
+  <script src="countryjson.js"></script>
+  <script src="script.js"></script>
+
+</body>
+</html>
