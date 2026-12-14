@@ -48,28 +48,108 @@ fetch('questions.json')
   })
   .catch(error => console.error('Error loading questions:', error));
 
+// The map's country labels (name:en) use full names, but some packs in questions.json
+// are keyed by the shorter polygon names from countryjson.js. Map label name -> pack name.
+const labelNameAliases = {
+  'Bosnia and Herzegovina': 'Bosnia and Herz.',
+  'Central African Republic': 'Central African Rep.',
+  'Democratic Republic of the Congo': 'Dem. Rep. Congo',
+  'Republic of the Congo': 'Congo',
+  'Dominican Republic': 'Dominican Rep.',
+  'Equatorial Guinea': 'Eq. Guinea',
+  'Eswatini': 'eSwatini',
+  'Falkland Islands': 'Falkland Is.',
+  'Palestinian Territories': 'Palestine',
+  'South Sudan': 'S. Sudan',
+  'Solomon Islands': 'Solomon Is.',
+  'The Bahamas': 'Bahamas',
+  'The Gambia': 'Gambia',
+  'Western Sahara': 'W. Sahara',
+  'Northern Cyprus': 'N. Cyprus',
+  'French Southern and Antarctic Lands': 'Fr. S. Antarctic Lands'
+};
+
+// Countries in countryjson.js that the base map gives no country name label.
+// We draw our own labels for them in the 'label_country_extra' layer.
+const extraCountryLabels = [
+  { name: 'Somaliland', coords: [44.8, 9.9] }, // west of the base map's Somalia label (49.1, 8.4)
+  { name: 'Western Sahara', coords: [-12.9, 24.5] },
+  { name: 'Northern Cyprus', coords: [33.6, 35.27] },
+  { name: 'Antarctica', coords: [0, -80] },
+  { name: 'New Caledonia', coords: [165.6, -21.3] },
+  { name: 'Puerto Rico', coords: [-66.5, 18.2] },
+  { name: 'French Southern and Antarctic Lands', coords: [69.5, -49.3] }
+];
+
+function addExtraCountryLabels() {
+  map.addSource('extra-country-labels', {
+    type: 'geojson',
+    data: {
+      type: 'FeatureCollection',
+      features: extraCountryLabels.map((c) => ({
+        type: 'Feature',
+        properties: { 'name:en': c.name }, // same property the base map labels use
+        geometry: { type: 'Point', coordinates: c.coords }
+      }))
+    }
+  });
+
+  // Styled to match the base map's country labels
+  map.addLayer({
+    id: 'label_country_extra',
+    type: 'symbol',
+    source: 'extra-country-labels',
+    layout: {
+      'text-field': ['get', 'name:en'],
+      'text-font': ['Noto Sans Bold'],
+      'text-size': ['interpolate', ['linear'], ['zoom'], 2, 9, 5, 17],
+      'text-max-width': 6.25
+    },
+    paint: {
+      'text-color': '#000',
+      'text-halo-color': '#fff',
+      'text-halo-width': 1,
+      'text-halo-blur': 1
+    }
+  }, 'label_country_3'); // Below the base map's labels, so they win any overlap
+}
+
+// Map-style expression giving the pack name for a label feature
+const labelCountryExpr = ['match', ['get', 'name:en'],
+  ...Object.entries(labelNameAliases).flat(),
+  ['get', 'name:en']
+];
+
 function updateCountryLabels() {
-  const labelLayers = ['label_country_1', 'label_country_2', 'label_country_3'];
+  const labelLayers = ['label_country_1', 'label_country_2', 'label_country_3', 'label_country_extra'];
 
   labelLayers.forEach((labelLayer) => {
     map.setPaintProperty(labelLayer, 'text-color', [
       'case',
-      ['in', ['get', 'name:en'], ['literal', [...completedCountries]]],
+      ['in', labelCountryExpr, ['literal', [...completedCountries]]],
       '#000000', // Completed countries (black)
-      ['in', ['get', 'name:en'], ['literal', [...countriesWithQuestions]]],
+      ['in', labelCountryExpr, ['literal', [...countriesWithQuestions]]],
       '#008000', // Countries with questions (green)
       '#FFFFFF'  // Default color (white)
+    ]);
+
+    // Draw completed country names in plain black: no blurred white halo
+    map.setPaintProperty(labelLayer, 'text-halo-width', [
+      'case',
+      ['in', labelCountryExpr, ['literal', [...completedCountries]]],
+      0, // Completed countries: no halo
+      1  // Others: keep the base style's halo
     ]);
 
     // Update the text-field to include the score for completed countries
     map.setLayoutProperty(labelLayer, 'text-field', [
       'case',
-      ['in', ['get', 'name:en'], ['literal', [...completedCountries]]],
+      ['in', labelCountryExpr, ['literal', [...completedCountries]]],
       [
         'concat',
         ['get', 'name:en'], // Country name in English
         ' - ',
-        ['to-string', ['get', ['get', 'name:en'], ['literal', countryScores]]] // Score for the country
+        ['to-string', ['get', labelCountryExpr, ['literal', countryScores]]] // Score for the country
       ],
       ['get', 'name:en'] // Default (country name in English only)
     ]);
@@ -94,6 +174,7 @@ function handleCountryClick(countryName) {
 
 map.on('load', () => {
   updateYearsDisplay();
+  addExtraCountryLabels(); // Labels for countries the base map does not name
   updateCountryLabels(); // Initialize labels with scores
 
   // Add the GeoJSON source
@@ -121,7 +202,7 @@ map.on('load', () => {
         'fill-opacity': 0.5
       }
     },
-    'label_country_1' // Insert before label layers
+    'label_country_extra' // Insert below all country label layers (extra, then the style's 3, 2, 1)
   );
 
   map.addLayer(
@@ -149,7 +230,8 @@ layers.forEach((layer) => {
     layer.type === 'symbol' &&
     layer.id !== 'label_country_1' &&
     layer.id !== 'label_country_2' &&
-    layer.id !== 'label_country_3'
+    layer.id !== 'label_country_3' &&
+    layer.id !== 'label_country_extra'
   ) {
     map.setLayoutProperty(layer.id, 'visibility', 'none');
   }
@@ -157,9 +239,10 @@ layers.forEach((layer) => {
 
 // Event listener for label clicks
 map.on('click', (e) => {
-  const features = map.queryRenderedFeatures(e.point, { layers: ['label_country_1', 'label_country_2', 'label_country_3'] });
+  const features = map.queryRenderedFeatures(e.point, { layers: ['label_country_1', 'label_country_2', 'label_country_3', 'label_country_extra'] });
   if (features.length > 0) {
-    const countryName = features[0].properties['name:en'];
+    const labelName = features[0].properties['name:en'];
+    const countryName = labelNameAliases[labelName] || labelName;
     handleCountryClick(countryName);
   }
 });
